@@ -112,13 +112,6 @@
   .modal-body th { background: #f8f9fb; font-size: 11.5px; color: var(--muted); }
   .modal-empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
 
-  /* 사전 진단 요약 — 반복 이슈 그룹 칩 리스트 */
-  .diag-group-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
-  .diag-group-row { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .diag-group-name { font-size: 13.5px; font-weight: 600; flex: 1 1 220px; min-width: 160px; }
-  .diag-group-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag-chip { background: #fafbfc; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 11.5px; color: var(--muted); }
-
   table.datatbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   table.datatbl th, table.datatbl td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top; }
   table.datatbl th { background: #f8f9fb; font-size: 11.5px; color: var(--muted); position: sticky; top: 48px; }
@@ -130,6 +123,10 @@
   .filter-bar label { color: var(--muted); font-weight: 600; }
   .filter-bar select { font-size: 13px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; }
   .filter-bar select:focus { outline: none; border-color: var(--accent); }
+  .filter-bar.multi .filter-item { display: flex; align-items: center; gap: 6px; }
+  .filter-bar.multi input[type="text"] { font-size: 13px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--ink); min-width: 180px; }
+  .filter-bar.multi input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  .filter-bar.multi .filter-count { margin-left: auto; }
   .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
   .pill.bug { background: #fdeceb; color: var(--p0); }
   .pill.feat { background: #eaf1fd; color: var(--p2); }
@@ -137,6 +134,28 @@
   .pill.inq { background: #f1f1f4; color: var(--muted); }
   .pill.mix { background: #fdf1e2; color: var(--p1); }
   .pill.noise { background: #eee; color: #999; }
+
+  .type-dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin: 14px 0; }
+  .type-card { border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); }
+  .type-card .num { font-size: 22px; font-weight: 800; }
+  .type-card .label { font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .type-card .pct { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .type-card.bug { background: #fdeceb; } .type-card.bug .num, .type-card.bug .label { color: var(--p0); }
+  .type-card.feat { background: #eaf1fd; } .type-card.feat .num, .type-card.feat .label { color: var(--p2); }
+  .type-card.praise { background: #e8f8ee; } .type-card.praise .num, .type-card.praise .label { color: var(--ok); }
+  .type-card.inq { background: #f1f1f4; } .type-card.inq .num, .type-card.inq .label { color: var(--muted); }
+  .type-card.mix { background: #fdf1e2; } .type-card.mix .num, .type-card.mix .label { color: var(--p1); }
+
+  .top3-dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; margin: 14px 0 20px; }
+  .top3-card { border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); background: #fafbfc; position: relative; }
+  .top3-card .rank { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 800; margin-right: 6px; }
+  .top3-card:nth-child(1) .rank { background: var(--p0); }
+  .top3-card:nth-child(2) .rank { background: var(--p1); }
+  .top3-card:nth-child(3) .rank { background: var(--p2); }
+  .top3-card .title { font-size: 14px; font-weight: 800; margin: 6px 0 4px; }
+  .top3-card .ids { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .top3-card .reason { font-size: 12.5px; color: var(--ink); margin-bottom: 6px; }
+  .top3-card .quote { font-size: 12px; color: var(--muted); font-style: italic; }
 
   blockquote.note { border-left: 3px solid var(--accent); background: #f3f1ff; margin: 10px 0; padding: 8px 12px; font-size: 13px; color: #3b3570; border-radius: 0 6px 6px 0; }
   .foot-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -279,12 +298,12 @@
   var REFUND_CHURN_RE = /(해지|환불|분쟁|탈퇴|이탈|카드사)/;
 
   var ISSUE_PATTERNS = [
-    { re: /로그인.*(차단|막혀|안\s*됩니다|불가)/, label: "로그인 차단 오류" },
-    { re: /(자동\s*저장.*(실패|안\s*됨|안돼)|저장.*(소실|유실|사라))/, label: "자동저장 실패·작업내용 유실" },
-    { re: /(멈춤|먹통|응답\s*없음|백지|무한로딩|크래시)/, label: "앱 멈춤·응답없음" },
-    { re: /(로그아웃|세션).*(풀림|유지|끊김)/, label: "세션 유지·로그아웃 오류" },
-    { re: /결제.*(유료\s*플랜|플랜).*(미적용|안\s*됨)|이중\s*청구/, label: "결제 후 유료플랜 미적용" },
-    { re: /결제\s*수단.*(등록|변경).*(오류|실패|안\s*됨)/, label: "결제수단 등록·변경 오류" },
+    { re: /로그인.*(차단|막혀|막혔|실패|안\s*됩니다|불가)/, label: "로그인 차단 오류" },
+    { re: /(자동\s*저장.*(실패|안\s*됨|안돼)|저장.*(소실|유실|사라|안\s*(되|돼)))/, label: "자동저장 실패·작업내용 유실" },
+    { re: /(멈춤|먹통|응답\s*없음|백지|무한\s*로딩|크래시)/, label: "앱 멈춤·응답없음" },
+    { re: /(로그아웃|세션|로그인).*(풀림|풀려|유지|끊김|끊깁니다)/, label: "세션 유지·로그아웃 오류" },
+    { re: /결제.*(유료\s*플랜|플랜).*(미적용|안\s*(됨|돼|됩니다|되고))|이중\s*청구/, label: "결제 후 유료플랜 미적용" },
+    { re: /(결제\s*수단|카드).*(등록|변경|바꾸면).*(오류|실패|안\s*(됨|돼|됩니다|되고))/, label: "결제수단 등록·변경 오류" },
     { re: /한글.*(깨짐|깨져)/, label: "한글 인코딩 깨짐" },
     { re: /모바일.*(레이아웃|화면).*(깨짐|깨져)/, label: "모바일 레이아웃 깨짐" },
     { re: /탈퇴.*(데이터|보관)/, label: "탈퇴 후 데이터 보관 문의" }
@@ -566,6 +585,24 @@
     return "중립";
   }
 
+  var TRAILING_BOILERPLATE_RE = /\s*(그리고|근데|그런데)?\s*(정말|너무|매우|완전)?\s*(해\s*주시면\s*좋겠습니다|해\s*주세요|해주세요|해\s*주시면|해주시면|좋겠습니다|필요합니다|원합니다|부탁드립니다|싶습니다|싶어요|하고\s*싶어요|주세요)\s*$/;
+  var TYPE_LABEL_SUFFIX = { 기능요청: " 요청", 버그: " 오류", 칭찬: " 칭찬", 일반문의: " 문의", 복합: " 이슈" };
+
+  function stripBoilerplate(text) {
+    var prev;
+    do { prev = text; text = text.replace(TRAILING_BOILERPLATE_RE, "").trim(); } while (text !== prev && text.length);
+    return text;
+  }
+
+  // 완전 동일 문구 그룹의 그룹명을, 이슈를 설명하는 짧은 명사구로 변환
+  function deriveShortLabel(content, typeLabel) {
+    var text = (content || "").split(/[.!?]/)[0].trim();
+    text = stripBoilerplate(text);
+    text = text.replace(/\s*(을|를|이|가|은|는|도)\s*$/, "").trim();
+    if (text.length > 16) text = text.slice(0, 16) + "…";
+    return text + (TYPE_LABEL_SUFFIX[typeLabel] || "");
+  }
+
   function assignGroups(rows) {
     rows.forEach(function (r) { r.그룹ID = "-"; });
     var byContent = {};
@@ -578,13 +615,14 @@
     Object.keys(byContent).forEach(function (content) {
       var members = byContent[content];
       if (members.length < 2) return;
-      var label = content.slice(0, 20) + (content.length > 20 ? "…" : "");
+      var label = deriveShortLabel(content, members[0].유형분류);
       members.forEach(function (r) { r.그룹ID = label; });
     });
 
+    // 채널·유형이 달라도 핵심 증상(시그니처)이 같으면 동일 이슈로 판단
     ISSUE_PATTERNS.forEach(function (p) {
       var matched = rows.filter(function (r) {
-        return r.그룹ID === "-" && (r.유형분류 === "버그" || r.유형분류 === "복합") && p.re.test(r.content || "");
+        return r.그룹ID === "-" && p.re.test(r.content || "");
       });
       if (matched.length >= 2) matched.forEach(function (r) { r.그룹ID = p.label; });
     });
@@ -1018,6 +1056,11 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  // 단독 이슈(그룹 미형성)는 "-" 대신 빈 칸으로 표시 (내부 로직의 "-" 센티널 값 자체는 그대로 유지)
+  function dispGroup(groupId) {
+    return groupId === "-" ? "" : groupId;
+  }
+
   // "**굵게**" 형태의 마크다운 볼드 표기를 화면용 <b>로 변환 (esc 이후 처리이므로 안전)
   function mdInlineToHtml(s) {
     return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -1030,39 +1073,68 @@
 
   var TYPE_FILTER_ORDER = ["버그", "기능요청", "칭찬", "일반문의", "복합", "노이즈"];
 
-  function buildTypeFilterOptions(rows) {
-    var present = uniq(rows.map(function (r) { return r.유형분류; }));
-    return TYPE_FILTER_ORDER.filter(function (t) { return present.indexOf(t) !== -1; });
+  function distinctSorted(rows, key) {
+    return uniq(rows.map(function (r) { return r[key]; }).filter(function (v) { return v && v !== "-"; })).sort();
   }
 
-  function renderTypeFilterBar(selectId, countId, rows) {
-    var options = buildTypeFilterOptions(rows);
-    var html = '<div class="filter-bar"><label for="' + selectId + '">유형 필터</label><select id="' + selectId + '">';
-    html += '<option value="all">전체 (' + rows.length + '건)</option>';
-    options.forEach(function (t) {
-      var count = rows.filter(function (r) { return r.유형분류 === t; }).length;
-      html += '<option value="' + esc(t) + '">' + esc(t) + ' (' + count + '건)</option>';
-    });
-    html += '</select><span class="foot-note" id="' + countId + '"></span></div>';
+  /* ---- 전체(텍스트 검색) + 채널·유형·감정·유저타입 콤보 필터 바 ---- */
+  function renderMultiFilterBar(prefix, rows) {
+    var presentTypes = uniq(rows.map(function (r) { return r.유형분류; }));
+    var typeOptions = TYPE_FILTER_ORDER.filter(function (t) { return presentTypes.indexOf(t) !== -1; });
+    var channelOptions = distinctSorted(rows, "channel");
+    var sentimentOptions = distinctSorted(rows, "감정분류");
+    var userTypeOptions = distinctSorted(rows, "user_type");
+
+    function buildSelect(id, label, options) {
+      var html = '<div class="filter-item"><label for="' + id + '">' + label + '</label><select id="' + id + '"><option value="all">전체</option>';
+      options.forEach(function (o) { html += '<option value="' + esc(o) + '">' + esc(o) + '</option>'; });
+      html += "</select></div>";
+      return html;
+    }
+
+    var html = '<div class="filter-bar multi">';
+    html += '<div class="filter-item search-item"><label for="' + prefix + 'Search">전체 검색</label><input type="text" id="' + prefix + 'Search" placeholder="id·내용·비고 검색" /></div>';
+    html += buildSelect(prefix + "Channel", "채널", channelOptions);
+    html += buildSelect(prefix + "Type", "유형", typeOptions);
+    html += buildSelect(prefix + "Sentiment", "감정", sentimentOptions);
+    html += buildSelect(prefix + "UserType", "유저타입", userTypeOptions);
+    html += '<span class="foot-note filter-count" id="' + prefix + 'Count"></span>';
+    html += "</div>";
     return html;
   }
 
-  function wireTypeFilter(selectId, tbodySelector, countId) {
-    var sel = document.getElementById(selectId);
-    if (!sel) return;
+  function wireMultiFilter(prefix, tbodySelector) {
+    var searchEl = document.getElementById(prefix + "Search");
+    var channelEl = document.getElementById(prefix + "Channel");
+    var typeEl = document.getElementById(prefix + "Type");
+    var sentimentEl = document.getElementById(prefix + "Sentiment");
+    var userTypeEl = document.getElementById(prefix + "UserType");
+    var countEl = document.getElementById(prefix + "Count");
+    if (!channelEl) return;
+
     function apply() {
-      var val = sel.value;
+      var q = (searchEl.value || "").trim().toLowerCase();
+      var ch = channelEl.value, ty = typeEl.value, se = sentimentEl.value, ut = userTypeEl.value;
       var rows = document.querySelectorAll(tbodySelector + " tr");
       var visible = 0;
       rows.forEach(function (tr) {
-        var show = val === "all" || tr.getAttribute("data-type") === val;
+        var show = true;
+        if (ch !== "all" && tr.getAttribute("data-channel") !== ch) show = false;
+        if (ty !== "all" && tr.getAttribute("data-type") !== ty) show = false;
+        if (se !== "all" && tr.getAttribute("data-sentiment") !== se) show = false;
+        if (ut !== "all" && tr.getAttribute("data-usertype") !== ut) show = false;
+        if (show && q && tr.textContent.toLowerCase().indexOf(q) === -1) show = false;
         tr.style.display = show ? "" : "none";
         if (show) visible++;
       });
-      var countEl = document.getElementById(countId);
-      if (countEl) countEl.textContent = visible + "건 표시 중";
+      if (countEl) countEl.textContent = visible + "건 표시 중 (전체 " + rows.length + "건)";
     }
-    sel.addEventListener("change", apply);
+
+    searchEl.addEventListener("input", apply);
+    channelEl.addEventListener("change", apply);
+    typeEl.addEventListener("change", apply);
+    sentimentEl.addEventListener("change", apply);
+    userTypeEl.addEventListener("change", apply);
     apply();
   }
 
@@ -1077,13 +1149,13 @@
     html += statBox(cleanStats.dateSlash + cleanStats.dateKorean, "날짜 형식 통일 건수", "date");
     html += "</div>";
 
-    html += renderTypeFilterBar("filterTypeA", "filterTypeACount", allRows);
+    html += renderMultiFilterBar("filterA", allRows);
 
     html += '<div class="table-scroll"><table class="datatbl" id="cleanTableA"><thead><tr>' +
       "<th>id</th><th>date</th><th>channel</th><th>content</th><th>user_type</th><th>severity_hint</th><th>유형분류</th><th>감정분류</th><th>그룹ID</th><th>비고</th>" +
       "</tr></thead><tbody>";
     allRows.forEach(function (r) {
-      html += "<tr data-type=\"" + esc(r.유형분류) + "\">" +
+      html += "<tr data-type=\"" + esc(r.유형분류) + "\" data-channel=\"" + esc(r.channel) + "\" data-sentiment=\"" + esc(r.감정분류) + "\" data-usertype=\"" + esc(r.user_type) + "\">" +
         "<td>" + esc(r.id || "-") + "</td>" +
         "<td>" + esc(r.date) + "</td>" +
         "<td>" + esc(r.channel) + "</td>" +
@@ -1092,7 +1164,7 @@
         "<td>" + esc(r.severity_hint) + "</td>" +
         "<td><span class='pill " + typePillClass(r.유형분류) + "'>" + esc(r.유형분류) + "</span></td>" +
         "<td>" + esc(r.감정분류) + "</td>" +
-        "<td>" + esc(r.그룹ID) + "</td>" +
+        "<td>" + esc(dispGroup(r.그룹ID)) + "</td>" +
         "<td>" + esc(r.비고) + "</td>" +
         "</tr>";
     });
@@ -1171,69 +1243,40 @@
     return s.length <= n ? s : s.slice(0, n) + "…";
   }
 
-  function buildReportModel(normalRows, noiseRows, cleanStats, diag) {
+  function buildReportModel(normalRows, noiseRows) {
     var typeAgg = aggregateTypes(normalRows);
     var sentiment = aggregateSentiments(normalRows);
     var top3res = selectTop3(normalRows);
-
-    var groupMap = {};
-    normalRows.forEach(function (r) { if (r.그룹ID !== "-") { groupMap[r.그룹ID] = groupMap[r.그룹ID] || []; groupMap[r.그룹ID].push(r.id || "(ID없음)"); } });
-
-    var complexTypeIds = normalRows.filter(function (r) { return r.유형분류 === "복합"; }).map(function (r) { return r.id || "(ID없음)"; });
     var noSignalCount = normalRows.filter(function (r) { return (r.비고 || "").indexOf("자동 분류 키워드 신호 없음") !== -1; }).length;
 
-    return { typeAgg: typeAgg, sentiment: sentiment, top3res: top3res, groupMap: groupMap, complexTypeIds: complexTypeIds, complexSentimentIds: sentiment.complexIds, noSignalCount: noSignalCount, cleanStats: cleanStats, diag: diag, total: normalRows.length, noiseCount: noiseRows.length };
+    return { typeAgg: typeAgg, sentiment: sentiment, top3res: top3res, noSignalCount: noSignalCount, total: normalRows.length };
   }
 
-  /* ---- 0. 사전 진단 요약: 통계 카드 그리드 + 반복 이슈 그룹 칩 리스트 ---- */
-  function renderDiagSummary(model) {
-    var cs = model.cleanStats;
+  function sentimentCardClass(label) {
+    if (label === "긍정") return "praise"; if (label === "부정") return "bug"; return "inq";
+  }
+
+  /* ---- Severity 즉시 대응 TOP3 카드 (탭 B 최상단 요약) ---- */
+  function renderTop3Cards(top3res) {
     var html = "";
-
-    var missingParts = [];
-    if (cs.channelMissing) missingParts.push("channel " + cs.channelMissing);
-    if (cs.userTypeMissing) missingParts.push("user_type " + cs.userTypeMissing);
-    if (cs.severityMissing) missingParts.push("severity_hint " + cs.severityMissing);
-    var missingTotal = cs.channelMissing + cs.userTypeMissing + cs.severityMissing;
-
-    var dateParts = [];
-    if (cs.dateSlash) dateParts.push("슬래시 " + cs.dateSlash);
-    if (cs.dateKorean) dateParts.push("한글표기 " + cs.dateKorean);
-    if (cs.dateMissing) dateParts.push("인식불가 " + cs.dateMissing);
-    var dateTotal = cs.dateSlash + cs.dateKorean;
-
-    var dupDetail = cs.duplicatesRemoved.length
-      ? cs.duplicatesRemoved.map(function (p) { return p[1] + " = " + p[0]; }).join(", ")
-      : "해당 없음";
-
-    var numericDetail = model.diag.numericCols.length
-      ? model.diag.numericCols.map(function (c) { return c.key + ": 음수 " + c.neg + "·0 " + c.zero; }).join(", ")
-      : "수치형 컬럼 없음";
-
-    html += '<h2 class="rep">0. 사전 진단 요약</h2>';
-    html += '<div class="stat-grid">';
-    html += '<div class="stat-box"><p class="label">결측값</p><p class="num">' + missingTotal + '건</p><p class="detail">' + esc(missingParts.length ? missingParts.join(" · ") : "해당 없음") + '</p></div>';
-    html += '<div class="stat-box"><p class="label">날짜 형식 통일</p><p class="num">' + dateTotal + '건</p><p class="detail">' + esc(dateParts.length ? dateParts.join(" · ") : "해당 없음") + '</p></div>';
-    html += '<div class="stat-box"><p class="label">중복 행 제거</p><p class="num">' + cs.duplicatesRemoved.length + '건</p><p class="detail">' + esc(dupDetail) + '</p></div>';
-    html += '<div class="stat-box"><p class="label">복합 유형</p><p class="num">' + model.complexTypeIds.length + '건</p><p class="detail">유형 집계 시 중복 없음</p></div>';
-    html += '<div class="stat-box"><p class="label">복합 감정</p><p class="num">' + model.complexSentimentIds.length + '건</p><p class="detail">각 감정에 중복 반영</p></div>';
-    html += '<div class="stat-box"><p class="label">이상값</p><p class="num">' + (model.diag.numericCols.length ? model.diag.numericCols.length + "건" : "해당없음") + '</p><p class="detail">' + esc(numericDetail) + '</p></div>';
+    html += '<h2 class="rep">Severity 즉시 대응 TOP3</h2>';
+    html += '<blockquote class="note">선별 기준: severity_hint "높음" + 감정 "강한 부정(상세불만)" 조합을 1차 필터로 적용하고, 환불/이탈 언급 → 유료·기업고객 + 강한 부정 → 공개 채널 노출 → 그룹 내 반복 건수 순으로 가중치를 부여해 최종 3건을 선별함.</blockquote>';
+    if (top3res.fallbackUsed) html += '<p class="foot-note">(참고) 1차 필터 조건을 만족하는 후보가 3건 미만이어서, severity_hint 높음 + 부정 전반으로 조건을 완화해 보충함.</p>';
+    html += '<div class="top3-dash">';
+    top3res.top3.forEach(function (entry, i) {
+      var ids = entry.members.map(function (m) { return m.id || "(ID없음)"; }).join(", ");
+      var title = entry.label || summarize(entry.members[0].content, 24);
+      var quotes = entry.members.slice(0, 3).map(function (m) { return "“" + esc(summarize(m.content, 60)) + "”"; }).join("; ");
+      var uniqTypes = entry.members.map(function (m) { return m.유형분류; }).filter(function (v, idx, a) { return a.indexOf(v) === idx; });
+      var typePills = uniqTypes.map(function (t) { return "<span class='pill " + typePillClass(t) + "'>" + esc(t) + "</span>"; }).join(" ");
+      var groupDisp = dispGroup(entry.members[0].그룹ID);
+      html += '<div class="top3-card"><span class="rank">' + (i + 1) + '</span>' + typePills;
+      html += '<p class="title">' + esc(title) + '</p><p class="ids">' + esc(ids) + '</p>';
+      html += '<p class="ids">그룹ID: ' + (groupDisp ? esc(groupDisp) : "단독 이슈") + '</p>';
+      html += '<p class="reason">' + esc(buildTop3Reason(entry)) + '</p>';
+      html += '<p class="quote">원문: ' + quotes + '</p></div>';
+    });
     html += "</div>";
-
-    var groupNames = Object.keys(model.groupMap);
-    if (groupNames.length) {
-      html += '<p style="font-size:13px; color:var(--muted); margin:0 0 8px; font-weight:600;">반복 이슈 그룹 ' + groupNames.length + '건</p>';
-      html += '<div class="diag-group-list">';
-      groupNames.forEach(function (g) {
-        html += '<div class="diag-group-row"><span class="diag-group-name">' + esc(g) + '</span><div class="diag-group-tags">';
-        model.groupMap[g].forEach(function (id) { html += "<span class='tag-chip'>" + esc(id) + "</span>"; });
-        html += "</div></div>";
-      });
-      html += "</div>";
-    }
-
-    if (cs.assumeYear) html += '<p class="foot-note">"M월 D일" 형식 날짜는 가정 연도(' + esc(cs.assumeYear) + ')를 적용해 YYYY-MM-DD로 통일했습니다.</p>';
-
     return html;
   }
 
@@ -1241,17 +1284,45 @@
     var html = "";
     html += '<blockquote class="note">이 리포트의 유형·감정 분류는 <b>키워드 규칙 기반 자동 분류</b>(pipeline.py 이식)입니다. 키워드 신호가 없는 문장은 기본값("일반문의")으로 분류될 수 있어 사람이 직접 검토한 수동 분류 결과와 달라질 수 있습니다. (자동 분류 키워드 신호 없음 표시: <b>' + model.noSignalCount + '건</b>)</blockquote>';
 
-    html += renderDiagSummary(model);
+    html += '<h2 class="rep">1. 유형별 빈도 요약</h2>';
+    html += "<p>(분모: 노이즈 제외 + 중복 제거 후 전체 " + model.total + "건)</p>";
+    html += '<div class="type-dash">';
+    var typeTotal = 0;
+    model.typeAgg.forEach(function (t) {
+      html += '<div class="type-card ' + typePillClass(t.label) + '"><p class="num">' + t.count + '건</p><p class="label">' + esc(t.label) + '</p><p class="pct">' + t.pct + '%</p></div>';
+      typeTotal += t.count;
+    });
+    html += "</div>";
+    html += '<table class="datatbl"><thead><tr><th>유형</th><th>건수</th><th>비율</th></tr></thead><tbody>';
+    model.typeAgg.forEach(function (t) { html += "<tr><td>" + t.label + "</td><td>" + t.count + "건</td><td>" + t.pct + "%</td></tr>"; });
+    html += "<tr><td><b>합계</b></td><td><b>" + typeTotal + "건</b></td><td><b>100.0%</b></td></tr>";
+    html += "</tbody></table>";
 
-    html += '<h2 class="rep">1. 분류표 (' + normalRows.length + '행)</h2>';
-    html += renderTypeFilterBar("filterTypeB", "filterTypeBCount", normalRows);
+    html += '<h2 class="rep">2. 감정별 빈도 요약</h2>';
+    html += "<p>(분모: 노이즈 제외 + 중복 제거 후 전체 " + model.total + "건 / 단순긍정·상세긍정→긍정, 단순불만·상세불만→부정 합산, 복합 감정은 각 감정에 중복 집계)</p>";
+    html += '<div class="type-dash">';
+    var sentTotal = 0;
+    model.sentiment.agg.forEach(function (s) {
+      html += '<div class="type-card ' + sentimentCardClass(s.label) + '"><p class="num">' + s.count + '건</p><p class="label">' + esc(s.label) + '</p><p class="pct">' + s.pct + '%</p></div>';
+      sentTotal += s.count;
+    });
+    html += "</div>";
+    html += '<table class="datatbl"><thead><tr><th>감정</th><th>건수</th><th>비율</th></tr></thead><tbody>';
+    model.sentiment.agg.forEach(function (s) { html += "<tr><td>" + s.label + "</td><td>" + s.count + "건</td><td>" + s.pct + "%</td></tr>"; });
+    html += "</tbody></table>";
+    if (model.sentiment.complexIds.length) html += '<p class="foot-note">※ 복합 감정 ' + model.sentiment.complexIds.length + "건(" + model.sentiment.complexIds.join(", ") + ")이 각 감정에 중복 집계되어 합계(" + sentTotal + "건)가 전체(" + model.total + "건)를 초과할 수 있습니다.</p>";
+
+    html += renderTop3Cards(model.top3res);
+
+    html += '<h2 class="rep">3. 분류표 (' + normalRows.length + '행)</h2>';
+    html += renderMultiFilterBar("filterB", normalRows);
     html += '<div class="table-scroll"><table class="datatbl" id="classTableB"><thead><tr><th>id</th><th>channel</th><th>유형</th><th>그룹ID</th><th>감정</th><th>content 요약</th><th>user_type</th><th>비고</th></tr></thead><tbody>';
     normalRows.forEach(function (r) {
-      html += "<tr data-type=\"" + esc(r.유형분류) + "\"><td>" + esc(r.id || "-") + "</td><td>" + esc(r.channel) + "</td><td><span class='pill " + typePillClass(r.유형분류) + "'>" + esc(r.유형분류) + "</span></td><td>" + esc(r.그룹ID) + "</td><td>" + esc(r.감정분류) + "</td><td>" + esc(summarize(r.content, 30)) + "</td><td>" + esc(r.user_type) + "</td><td>" + esc(r.비고) + "</td></tr>";
+      html += "<tr data-type=\"" + esc(r.유형분류) + "\" data-channel=\"" + esc(r.channel) + "\" data-sentiment=\"" + esc(r.감정분류) + "\" data-usertype=\"" + esc(r.user_type) + "\"><td>" + esc(r.id || "-") + "</td><td>" + esc(r.channel) + "</td><td><span class='pill " + typePillClass(r.유형분류) + "'>" + esc(r.유형분류) + "</span></td><td>" + esc(dispGroup(r.그룹ID)) + "</td><td>" + esc(r.감정분류) + "</td><td>" + esc(summarize(r.content, 30)) + "</td><td>" + esc(r.user_type) + "</td><td>" + esc(r.비고) + "</td></tr>";
     });
     html += "</tbody></table></div>";
 
-    html += '<h2 class="rep">2. 노이즈 테이블</h2>';
+    html += '<h2 class="rep">4. 노이즈 테이블</h2>';
     if (!noiseRows.length) {
       html += "<p>전체 " + model.total + "건 전수 검토 결과 노이즈(욕설·의미없는 텍스트·광고성 스팸·맥락 파악 불가 텍스트) 0건 확인. 노이즈 테이블 해당 없음.</p>";
     } else {
@@ -1260,33 +1331,6 @@
       html += "</tbody></table></div>";
     }
 
-    html += '<h2 class="rep">3-1. 유형별 빈도 요약</h2>';
-    html += "<p>(분모: 노이즈 제외 + 중복 제거 후 전체 " + model.total + "건)</p>";
-    html += '<table class="datatbl"><thead><tr><th>유형</th><th>건수</th><th>비율</th></tr></thead><tbody>';
-    var typeTotal = 0;
-    model.typeAgg.forEach(function (t) { html += "<tr><td>" + t.label + "</td><td>" + t.count + "건</td><td>" + t.pct + "%</td></tr>"; typeTotal += t.count; });
-    html += "<tr><td><b>합계</b></td><td><b>" + typeTotal + "건</b></td><td><b>100.0%</b></td></tr>";
-    html += "</tbody></table>";
-
-    html += '<h2 class="rep">3-2. 감정별 빈도 요약</h2>';
-    html += "<p>(분모: 노이즈 제외 + 중복 제거 후 전체 " + model.total + "건 / 단순긍정·상세긍정→긍정, 단순불만·상세불만→부정 합산, 복합 감정은 각 감정에 중복 집계)</p>";
-    html += '<table class="datatbl"><thead><tr><th>감정</th><th>건수</th><th>비율</th></tr></thead><tbody>';
-    var sentTotal = 0;
-    model.sentiment.agg.forEach(function (s) { html += "<tr><td>" + s.label + "</td><td>" + s.count + "건</td><td>" + s.pct + "%</td></tr>"; sentTotal += s.count; });
-    html += "</tbody></table>";
-    if (model.sentiment.complexIds.length) html += '<p class="foot-note">※ 복합 감정 ' + model.sentiment.complexIds.length + "건(" + model.sentiment.complexIds.join(", ") + ")이 각 감정에 중복 집계되어 합계(" + sentTotal + "건)가 전체(" + model.total + "건)를 초과할 수 있습니다.</p>";
-
-    html += '<h2 class="rep">4. 즉시 대응 TOP3</h2>';
-    html += '<blockquote class="note">선별 기준: severity_hint "높음" + 감정 "강한 부정(상세불만)" 조합을 1차 필터로 적용하고, 환불/이탈 언급 → 유료·기업고객 + 강한 부정 → 공개 채널 노출 → 그룹 내 반복 건수 순으로 가중치를 부여해 최종 3건을 선별함.</blockquote>';
-    if (model.top3res.fallbackUsed) html += '<p class="foot-note">(참고) 1차 필터 조건을 만족하는 후보가 3건 미만이어서, severity_hint 높음 + 부정 전반으로 조건을 완화해 보충함.</p>';
-    html += "<ol>";
-    model.top3res.top3.forEach(function (entry) {
-      var ids = entry.members.map(function (m) { return m.id || "(ID없음)"; }).join(", ");
-      var title = entry.label || summarize(entry.members[0].content, 24);
-      var quotes = entry.members.slice(0, 3).map(function (m) { return "“" + esc(summarize(m.content, 60)) + "”"; }).join("; ");
-      html += "<li><b>" + esc(title) + " (" + esc(ids) + ")</b> — 이유: " + esc(buildTop3Reason(entry)) + ". 원문: " + quotes + "</li>";
-    });
-    html += "</ol>";
     return html;
   }
 
@@ -1296,33 +1340,27 @@
     md += "- 분석 건수: " + normalRows.length + "건 (노이즈 " + noiseRows.length + "건 제외)\n\n";
     md += "> 이 리포트의 유형·감정 분류는 키워드 규칙 기반 자동 분류입니다. 키워드 신호가 없는 문장은 기본값으로 분류될 수 있어 수동 분류 결과와 달라질 수 있습니다(신호 없음 " + model.noSignalCount + "건).\n\n";
 
-    md += "## 0. 사전 진단 요약\n\n";
-    md += "- 결측값: channel " + model.diag.missing.channel + "건 · user_type " + model.diag.missing.user_type + "건 · severity_hint " + model.diag.missing.severity_hint + "건 → \"결측\"으로 표기\n";
-    md += "- 날짜 형식 통일: 슬래시 " + model.cleanStats.dateSlash + "건 · 한글표기 " + model.cleanStats.dateKorean + "건, 인식불가 " + model.cleanStats.dateMissing + "건은 \"결측\"\n";
-    md += "- 중복 행 제거: " + model.cleanStats.duplicatesRemoved.length + "건\n";
-    if (model.complexTypeIds.length) md += "- 복합 유형 " + model.complexTypeIds.length + "건: " + model.complexTypeIds.join(", ") + "\n";
-    var groupNames = Object.keys(model.groupMap);
-    if (groupNames.length) md += "- 반복 이슈 그룹 " + groupNames.length + "건: " + groupNames.map(function (g) { return g + "(" + model.groupMap[g].join(",") + ")"; }).join(" · ") + "\n";
-    md += "\n## 1. 분류표 (" + normalRows.length + "행)\n\n";
-    md += "| id | channel | 유형 | 그룹ID | 감정 | content 요약 | user_type | 비고 |\n|---|---|---|---|---|---|---|---|\n";
-    normalRows.forEach(function (r) { md += "| " + (r.id || "-") + " | " + r.channel + " | " + r.유형분류 + " | " + r.그룹ID + " | " + r.감정분류 + " | " + summarize(r.content, 30) + " | " + r.user_type + " | " + r.비고 + " |\n"; });
-
-    md += "\n## 2. 노이즈 테이블\n\n";
-    if (!noiseRows.length) md += "전체 " + model.total + "건 전수 검토 결과 노이즈 0건 확인.\n";
-    else { md += "| id | channel | 원문 | 사유 |\n|---|---|---|---|\n"; noiseRows.forEach(function (r) { md += "| " + (r.id || "-") + " | " + r.channel + " | " + summarize(r.content, 40) + " | " + (r.비고 || "").replace("노이즈: ", "") + " |\n"; }); }
-
-    md += "\n## 3-1. 유형별 빈도 요약\n\n| 유형 | 건수 | 비율 |\n|---|---|---|\n";
+    md += "## 1. 유형별 빈도 요약\n\n| 유형 | 건수 | 비율 |\n|---|---|---|\n";
     model.typeAgg.forEach(function (t) { md += "| " + t.label + " | " + t.count + "건 | " + t.pct + "% |\n"; });
 
-    md += "\n## 3-2. 감정별 빈도 요약\n\n| 감정 | 건수 | 비율 |\n|---|---|---|\n";
+    md += "\n## 2. 감정별 빈도 요약\n\n| 감정 | 건수 | 비율 |\n|---|---|---|\n";
     model.sentiment.agg.forEach(function (s) { md += "| " + s.label + " | " + s.count + "건 | " + s.pct + "% |\n"; });
 
-    md += "\n## 4. 즉시 대응 TOP3\n\n> 선별 기준: severity_hint 높음 + 상세불만 1차 필터 → 환불/이탈 언급 → 유료·기업고객 → 공개채널 노출 → 그룹 반복건수 가중치\n\n";
+    md += "\n## Severity 즉시 대응 TOP3\n\n> 선별 기준: severity_hint 높음 + 상세불만 1차 필터 → 환불/이탈 언급 → 유료·기업고객 → 공개채널 노출 → 그룹 반복건수 가중치\n\n";
     model.top3res.top3.forEach(function (entry, i) {
       var ids = entry.members.map(function (m) { return m.id || "(ID없음)"; }).join(", ");
       var title = entry.label || summarize(entry.members[0].content, 24);
       md += (i + 1) + ". **" + title + " (" + ids + ")** — 이유: " + buildTop3Reason(entry) + "\n";
     });
+
+    md += "\n## 3. 분류표 (" + normalRows.length + "행)\n\n";
+    md += "| id | channel | 유형 | 그룹ID | 감정 | content 요약 | user_type | 비고 |\n|---|---|---|---|---|---|---|---|\n";
+    normalRows.forEach(function (r) { md += "| " + (r.id || "-") + " | " + r.channel + " | " + r.유형분류 + " | " + dispGroup(r.그룹ID) + " | " + r.감정분류 + " | " + summarize(r.content, 30) + " | " + r.user_type + " | " + r.비고 + " |\n"; });
+
+    md += "\n## 4. 노이즈 테이블\n\n";
+    if (!noiseRows.length) md += "전체 " + model.total + "건 전수 검토 결과 노이즈 0건 확인.\n";
+    else { md += "| id | channel | 원문 | 사유 |\n|---|---|---|---|\n"; noiseRows.forEach(function (r) { md += "| " + (r.id || "-") + " | " + r.channel + " | " + summarize(r.content, 40) + " | " + (r.비고 || "").replace("노이즈: ", "") + " |\n"; }); }
+
     return md;
   }
 
@@ -1350,14 +1388,21 @@
   }
 
   /* ---- 핵심 패턴 요약 표 (체크박스로 기획안 포함 여부를 직접 토글) ---- */
+  // P0/P1 등급이면서 Severity가 Critical에 도달한 그룹만 노출 (혼합 등급의 "~Critical" 표기도 포함)
+  function isCriticalPriorityGroup(g) {
+    return (g.tier === "P0" || g.tier === "P1") && g.severity.indexOf("Critical") !== -1;
+  }
+
   function renderPatternTable(groups, selectedNames, excludeReason) {
     var html = '<div class="table-flat"><table class="datatbl pattern-table" id="patternTable"><thead><tr>' +
-      "<th>선택</th><th>그룹명</th><th>반복건수</th><th>VOC ID</th><th>Severity</th><th>점수</th><th>등급</th><th>상태</th>" +
+      "<th>선택</th><th>유형</th><th>그룹명</th><th>반복건수</th><th>VOC ID</th><th>Severity</th><th>점수</th><th>등급</th><th>상태</th>" +
       "</tr></thead><tbody>";
     groups.forEach(function (g) {
       var picked = selectedNames.indexOf(g.name) !== -1;
+      var uniqTypes = uniq(g.members.map(function (m) { return m.유형분류; }));
       html += '<tr data-group="' + esc(g.name) + '" class="pattern-row' + (picked ? " picked" : "") + '">';
       html += '<td><input type="checkbox" class="pattern-chk" data-group="' + esc(g.name) + '"' + (picked ? " checked" : "") + " /></td>";
+      html += "<td>" + uniqTypes.map(function (t) { return "<span class='pill " + typePillClass(t) + "'>" + esc(t) + "</span>"; }).join(" ") + "</td>";
       html += "<td><b>" + esc(g.name) + "</b></td>";
       html += "<td>" + g.repeatCount + "건</td>";
       html += "<td>" + esc(g.members.map(function (m) { return m.id || "(ID없음)"; }).join(", ")) + "</td>";
@@ -1434,11 +1479,15 @@
     var html = "";
     html += '<blockquote class="note">Challenge 단계 PRD 프롬프트(= output/product_improvement_proposal_2026-07-01.md와 동일 규칙) 이식: 빈도 40% + 임팩트 40% + 긴급도 20%, 컷오프 P0 ≥4.0 / P1 ≥2.5 / P2 미만 · 기본 상위 2건 + 근거(반복 최다·우회방법 없음)가 있을 때만 3번째 추가. 근거 VOC 인용은 원문을 그대로 사용하고 완성 문장으로 재구성하거나 어조를 완곡화하지 않음.</blockquote>';
 
-    if (groups.length) {
-      html += '<h3 class="rep">■ VOC 핵심 패턴 및 요약 (전체 ' + groups.length + '개 반복 이슈 그룹)</h3>';
-      html += '<p class="foot-note">체크박스로 기획안에 포함할 그룹을 직접 선택/해제할 수 있습니다. 기본 선택은 우선순위 스코어링 규칙(빈도·임팩트·긴급도)에 따른 자동 추천입니다.</p>';
-      html += renderPatternTable(groups, selectedNames, sel.excludeReason);
+    var visibleGroups = groups.filter(isCriticalPriorityGroup);
+    if (visibleGroups.length) {
+      html += '<h3 class="rep">■ VOC 핵심 패턴 및 요약 (P0/P1 · Severity Critical ' + visibleGroups.length + '건 / 전체 반복 이슈 그룹 ' + groups.length + '개)</h3>';
+      html += '<p class="foot-note">P0·P1 등급이면서 Severity가 Critical에 도달한 그룹만 노출합니다. 체크박스로 기획안에 포함할 그룹을 직접 선택/해제할 수 있습니다. 기본 선택은 우선순위 스코어링 규칙(빈도·임팩트·긴급도)에 따른 자동 추천입니다.</p>';
+      html += renderPatternTable(visibleGroups, selectedNames, sel.excludeReason);
       html += '<p class="foot-note">' + esc(sel.thirdNote || "") + "</p>";
+    } else if (groups.length) {
+      html += '<h3 class="rep">■ VOC 핵심 패턴 및 요약</h3>';
+      html += '<p class="foot-note">전체 ' + groups.length + '개 반복 이슈 그룹 중 P0/P1 · Severity Critical 조건을 만족하는 그룹이 없습니다.</p>';
     }
 
     html += '<div id="prdBody">' + renderPrdBody(targets) + "</div>";
@@ -1652,14 +1701,14 @@
     state.lastDiag = diag;
 
     document.getElementById("panelA").innerHTML = renderTabA(allRows, clean.stats, diag);
-    wireTypeFilter("filterTypeA", "#cleanTableA tbody", "filterTypeACount");
+    wireMultiFilter("filterA", "#cleanTableA tbody");
 
-    var model = buildReportModel(classified.normalRows, classified.noiseRows, clean.stats, diag);
+    var model = buildReportModel(classified.normalRows, classified.noiseRows);
     document.getElementById("panelB").innerHTML = renderTabB(classified.normalRows, classified.noiseRows, model);
     state.lastReportModel = model;
     state.lastNormalRows = classified.normalRows;
     state.lastNoiseRows = classified.noiseRows;
-    wireTypeFilter("filterTypeB", "#classTableB tbody", "filterTypeBCount");
+    wireMultiFilter("filterB", "#classTableB tbody");
 
     document.getElementById("panelC").innerHTML = renderTabC(classified.normalRows);
     wirePatternChecklist();
@@ -1701,7 +1750,7 @@
     if (!state.lastAllRows) return;
     var header = ["id", "date", "channel", "content", "user_type", "severity_hint", "유형분류", "감정분류", "그룹ID", "비고"];
     var lines = [header.join(",")];
-    state.lastAllRows.forEach(function (r) { lines.push(header.map(function (h) { return csvEscape(r[h]); }).join(",")); });
+    state.lastAllRows.forEach(function (r) { lines.push(header.map(function (h) { return csvEscape(h === "그룹ID" ? dispGroup(r[h]) : r[h]); }).join(",")); });
     downloadBlob("voc_cleaned.csv", lines.join("\r\n"), "text/csv");
   });
 
